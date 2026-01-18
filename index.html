@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPI恋爱占有欲测评 - 探索你的恋爱掌控欲指数</title>
+    <!-- 引入外部资源 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 自定义Tailwind配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#e11d48', // 主色调：玫瑰红
+                        secondary: '#f472b6', // 辅助色：粉桃红
+                        accent: '#c026d3', // 强调色：紫玫红
+                        light: '#fef2f4', // 浅背景色
+                        dark: '#4b000b', // 深文字色
+                        low: '#10b981', // 低占有欲色
+                        moderate: '#3b82f6', // 适度占有欲色
+                        high: '#f59e0b', // 高占有欲色
+                        extreme: '#ef4444', // 极端占有欲色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 8px rgba(225, 29, 72, 0.15);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 20px 25px -5px rgba(225, 29, 72, 0.1), 0 8px 10px -6px rgba(225, 29, 72, 0.05);
+            }
+            .progress-bar {
+                height: 16px;
+                border-radius: 8px;
+                background-color: #f3f4f6;
+                overflow: hidden;
+            }
+            .progress-fill {
+                height: 100%;
+                background: linear-gradient(90deg, #e11d48, #f472b6);
+                transition: width 0.5s ease-in-out;
+            }
+            .option-btn {
+                transition: all 0.2s ease;
+            }
+            .option-btn.selected {
+                background-color: rgba(225, 29, 72, 0.1);
+                border-color: #e11d48;
+                color: #e11d48;
+            }
+            .result-card {
+                border: 2px solid transparent;
+                transition: all 0.4s ease;
+            }
+            .result-card.low {
+                border-color: #10b981;
+                box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+            }
+            .result-card.moderate {
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            }
+            .result-card.high {
+                border-color: #f59e0b;
+                box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+            }
+            .result-card.extreme {
+                border-color: #ef4444;
+                box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-light to-white min-h-screen font-sans text-dark">
+    <!-- 页面容器 -->
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        
+        <!-- 介绍页面 -->
+        <section id="intro" class="py-10">
+            <div class="mb-10 text-center">
+                <h1 class="text-[clamp(1.8rem,5vw,3rem)] font-bold text-primary text-shadow mb-4">RPI恋爱占有欲测评</h1>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                    恋爱中的占有欲是一把双刃剑，适度的占有欲是在乎的表现，过度则会成为关系的枷锁。
+                    RPI（Relationship Possessiveness Index）恋爱占有欲测评从6个核心维度解析你的恋爱掌控欲，
+                    帮你了解自己在亲密关系中的占有欲水平，找到健康的相处模式。测试结果仅作参考，预计耗时3-5分钟。
+                </p>
+            </div>
+            
+            <!-- 占有欲水平预览 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
+                <div class="card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-low/20 flex items-center justify-center mr-4">
+                            <i class="fa fa-heart text-2xl text-low"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-low">低占有欲型</h3>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed">
+                        对伴侣充分信任，尊重彼此的独立空间，不轻易干涉对方的社交和生活。有时可能被误解为不够在乎，
+                        需要适当表达自己的在意和关注。
+                    </p>
+                </div>
+                <div class="card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-moderate/20 flex items-center justify-center mr-4">
+                            <i class="fa fa-balance-scale text-2xl text-moderate"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-moderate">适度占有欲型</h3>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed">
+                        把握分寸的恋爱态度，既表达对伴侣的在乎，又给予足够的个人空间。懂得平衡亲密与独立，
+                        是最健康的恋爱占有欲模式。
+                    </p>
+                </div>
+                <div class="card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-high/20 flex items-center justify-center mr-4">
+                            <i class="fa fa-lock text-2xl text-high"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-high">高占有欲型</h3>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed">
+                        对伴侣有较强的掌控欲，容易在意对方的行踪和社交，缺乏安全感。需要学习信任和放手，
+                        避免过度干涉影响关系质量。
+                    </p>
+                </div>
+                <div class="card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-extreme/20 flex items-center justify-center mr-4">
+                            <i class="fa fa-exclamation-triangle text-2xl text-extreme"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-extreme">极端占有欲型</h3>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed">
+                        对伴侣有强烈的控制欲，容易产生猜忌和嫉妒，试图掌控对方的一切。需要关注自身的安全感缺失问题，
+                        必要时寻求沟通和调整。
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 维度说明 -->
+            <div class="bg-white rounded-xl shadow-md p-6 mb-10">
+                <h3 class="text-xl font-semibold mb-4 text-center text-primary">6大占有欲核心维度</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+                    <div class="bg-light/70 p-3 rounded-lg">
+                        <strong class="text-primary">情感独占欲</strong>
+                        <p class="mt-1 text-gray-600">希望伴侣的情感只属于自己</p>
+                    </div>
+                    <div class="bg-light/70 p-3 rounded-lg">
+                        <strong class="text-primary">行为控制欲</strong>
+                        <p class="mt-1 text-gray-600">想要掌控伴侣的日常行为</p>
+                    </div>
+                    <div class="bg-light/70 p-3 rounded-lg">
+                        <strong class="text-primary">信息掌控欲</strong>
+                        <p class="mt-1 text-gray-600">渴望知道伴侣的所有信息</p>
+                    </div>
+                    <div class="bg-light/70 p-3 rounded-lg">
+                        <strong class="text-primary">社交干涉欲</strong>
+                        <p class="mt-1 text-gray-600">干涉伴侣的社交圈和人际关系</p>
+                    </div>
+                    <div class="bg-light/70 p-3 rounded-lg">
+                        <strong class="text-primary">未来掌控欲</strong>
+                        <p class="mt-1 text-gray-600">想要主导伴侣的未来规划</p>
+                    </div>
+                    <div class="bg-light/70 p-3 rounded-lg">
+                        <strong class="text-primary">安全感需求</strong>
+                        <p class="mt-1 text-gray-600">对关系安全感的渴求程度</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <button id="start-test" class="bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-10 rounded-full shadow-lg transition-all duration-300 text-lg">
+                    开始测评 <i class="fa fa-heart ml-2"></i>
+                </button>
+                <p class="mt-4 text-sm text-gray-500">
+                    <i class="fa fa-info-circle mr-1"></i> 本测评仅作趣味参考，不代表专业情感分析
+                </p>
+            </div>
+        </section>
+        
+        <!-- 测试页面 -->
+        <section id="test" class="hidden py-8">
+            <!-- 进度条 -->
+            <div class="mb-9">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm text-gray-500 font-medium">测评进度</span>
+                    <span id="progress-text" class="text-sm font-medium text-primary">1/20</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill" style="width: 5%"></div>
+                </div>
+            </div>
+            
+            <!-- 题目区域 -->
+            <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+                <h2 id="question-number" class="text-sm text-gray-500 mb-3">第1题</h2>
+                <p id="question-text" class="text-xl font-medium mb-7">我会在意伴侣和异性朋友的频繁接触</p>
+                
+                <!-- 选项区域 -->
+                <div id="options" class="grid grid-cols-1 gap-3">
+                    <button class="option-btn bg-light hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200" data-score="5">
+                        <span class="font-medium">非常符合</span>
+                    </button>
+                    <button class="option-btn bg-light hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200" data-score="4">
+                        <span class="font-medium">比较符合</span>
+                    </button>
+                    <button class="option-btn bg-light hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200" data-score="3">
+                        <span class="font-medium">一般</span>
+                    </button>
+                    <button class="option-btn bg-light hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200" data-score="2">
+                        <span class="font-medium">不太符合</span>
+                    </button>
+                    <button class="option-btn bg-light hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200" data-score="1">
+                        <span class="font-medium">非常不符合</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 导航按钮 -->
+            <div class="flex justify-between items-center">
+                <button id="prev-btn" class="hidden bg-white border border-gray-300 text-gray-700 font-medium py-2 px-6 rounded-lg hover:bg-gray-50 transition-all">
+                    <i class="fa fa-arrow-left mr-2"></i> 上一题
+                </button>
+                
+                <div class="flex gap-4">
+                    <button id="next-btn" class="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-8 rounded-lg transition-all">
+                        下一题 <i class="fa fa-arrow-right ml-2"></i>
+                    </button>
+                    <button id="submit-btn" class="hidden bg-primary/80 hover:bg-primary/90 text-white font-medium py-2 px-8 rounded-lg transition-all">
+                        查看结果 <i class="fa fa-heart ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 结果页面 -->
+        <section id="result" class="hidden py-8">
+            <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+                <!-- 结果总览 -->
+                <div class="mb-10 text-center">
+                    <h2 class="text-3xl font-bold text-primary mb-2">你的恋爱占有欲指数</h2>
+                    
+                    <!-- 占有欲结果卡片 -->
+                    <div id="possessiveness-card" class="result-card inline-block bg-gradient-to-r from-primary/10 to-secondary/10 px-10 py-6 rounded-2xl mt-4 mb-6">
+                        <div id="possessiveness-score" class="text-6xl font-bold mb-3 text-primary">75</div>
+                        <h3 id="possessiveness-type" class="text-2xl font-bold mb-1 text-high">高占有欲型</h3>
+                        <p id="possessiveness-brief" class="text-gray-600">较强的掌控欲 · 缺乏安全感 · 在意伴侣行踪</p>
+                    </div>
+                    
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        基于你的6大维度得分，你的恋爱占有欲指数为<span id="score-highlight" class="font-semibold text-primary">75分</span>，
+                        属于<span id="type-highlight" class="font-semibold text-high">高占有欲型</span>。以下是你的详细分析和改善建议。
+                    </p>
+                </div>
+                
+                <!-- 维度得分图表 -->
+                <div class="mb-10">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-star text-primary mr-2"></i> 6大维度占有欲雷达图
+                    </h3>
+                    <div class="h-80 md:h-96">
+                        <canvas id="possessiveness-chart"></canvas>
+                    </div>
+                    <p class="mt-3 text-sm text-gray-500 text-center">
+                        得分范围1-5分，分数越高代表该维度占有欲越强
+                    </p>
+                </div>
+                
+                <!-- 维度详细分析 -->
+                <div class="mb-10">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-bar-chart text-primary mr-2"></i> 维度得分详情
+                    </h3>
+                    <div id="dimension-analysis" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- 动态生成维度分析 -->
+                    </div>
+                </div>
+                
+                <!-- 性格深度解析 -->
+                <div class="mb-10 bg-light/50 p-6 rounded-xl">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-heart text-primary mr-2"></i> 占有欲深度解析
+                    </h3>
+                    <div id="possessiveness-detail" class="text-gray-700 leading-relaxed">
+                        <!-- 动态生成解析内容 -->
+                    </div>
+                </div>
+                
+                <!-- 特点与建议 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-white border border-gray-100 rounded-lg p-5 shadow-sm">
+                        <h4 class="font-semibold mb-3 text-primary flex items-center">
+                            <i class="fa fa-plus-circle mr-2"></i> 你的恋爱特点
+                        </h4>
+                        <ul id="possessiveness-strengths" class="text-sm text-gray-700 list-disc list-inside space-y-1">
+                            <!-- 动态生成 -->
+                        </ul>
+                    </div>
+                    <div class="bg-white border border-gray-100 rounded-lg p-5 shadow-sm">
+                        <h4 class="font-semibold mb-3 text-primary flex items-center">
+                            <i class="fa fa-lightbulb-o mr-2"></i> 相处改善建议
+                        </h4>
+                        <ul id="possessiveness-suggestions" class="text-sm text-gray-700 list-disc list-inside space-y-1">
+                            <!-- 动态生成 -->
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 健康相处模式 -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-handshake-o text-primary mr-2"></i> 健康恋爱相处模式
+                    </h3>
+                    <div id="relationship-guide" class="bg-light/70 p-5 rounded-lg text-gray-700 leading-relaxed">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 重新测试按钮 -->
+            <div class="text-center">
+                <button id="restart-test" class="bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-10 rounded-full shadow-lg transition-all duration-300 text-lg">
+                    <i class="fa fa-refresh mr-2"></i> 重新测评
+                </button>
+                <p class="mt-4 text-sm text-gray-500">
+                    <i class="fa fa-heart mr-1"></i> 真正的爱不是占有，而是彼此成就，共同成长
+                </p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // 占有欲维度定义
+        const dimensions = {
+            emotional: {
+                name: "情感独占欲",
+                description: "你希望伴侣的情感完全属于自己，难以接受伴侣对他人表现出好感"
+            },
+            behavior: {
+                name: "行为控制欲",
+                description: "你想要掌控伴侣的日常行为，包括出行、作息、消费等方面"
+            },
+            information: {
+                name: "信息掌控欲",
+                description: "你渴望知道伴侣的所有信息，包括手机、社交账号、聊天记录等"
+            },
+            social: {
+                name: "社交干涉欲",
+                description: "你会干涉伴侣的社交圈，限制其与特定人群的交往"
+            },
+            future: {
+                name: "未来掌控欲",
+                description: "你想要主导伴侣的未来规划，希望对方按照你的期望发展"
+            },
+            security: {
+                name: "安全感需求",
+                description: "你对恋爱关系有强烈的安全感需求，害怕失去对方"
+            }
+        };
+
+        // 占有欲类型定义
+        const possessivenessTypes = {
+            low: {
+                name: "低占有欲型",
+                color: "text-low",
+                cardClass: "low",
+                range: [0, 40],
+                brief: "充分信任 · 尊重空间 · 佛系恋爱",
+                detail: `你属于低占有欲型人格，在恋爱中表现出高度的信任和包容。你尊重伴侣的独立性和个人空间，
+                不会轻易干涉对方的生活和社交。你相信信任是关系的基础，认为过度的控制会破坏彼此的感情。
+                这种相处模式让伴侣感到轻松自在，但有时也可能因为你表现得不够在乎而产生误会，
+                需要适当表达自己的情感和在意。`,
+                strengths: [
+                    "给予伴侣充分的信任和自由",
+                    "不会因为小事产生猜忌和争吵",
+                    "尊重对方的独立性和个人空间",
+                    "情绪稳定，不易产生嫉妒心理",
+                    "相处模式轻松，没有压迫感"
+                ],
+                suggestions: [
+                    "适当表达自己的在意和关心，避免让对方觉得被忽视",
+                    "在重要问题上表达自己的想法和感受",
+                    "学会主动参与伴侣的生活，增加情感连接",
+                    "平衡独立和亲密，不要过度疏离",
+                    "及时沟通自己的需求和期望"
+                ],
+                guide: `低占有欲型的你需要把握"在乎"的表达尺度。健康的相处模式应该是：保持信任的同时，
+                主动表达自己的情感；尊重对方空间的同时，也要建立足够的情感连接；在重要决策上保持沟通，
+                让对方感受到你的重视。记住，信任不等于忽视，独立不等于疏离，找到亲密与自由的平衡点。`
+            },
+            moderate: {
+                name: "适度占有欲型",
+                color: "text-moderate",
+                cardClass: "moderate",
+                range: [41, 60],
+                brief: "把握分寸 · 信任有度 · 健康平衡",
+                detail: `你属于适度占有欲型人格，这是最健康的恋爱模式。你既表现出对伴侣的在乎和关注，
+                又能给予对方足够的个人空间和信任。你懂得在亲密和独立之间找到平衡，既不会过度控制，
+                也不会放任不管。你会表达自己的感受和需求，同时也尊重对方的想法和选择。
+                这种相处模式让关系充满安全感，又不会让人感到压抑，是理想的恋爱状态。`,
+                strengths: [
+                    "把握分寸，既在乎又不过度控制",
+                    "懂得平衡亲密和独立的关系",
+                    "能够有效沟通自己的感受和需求",
+                    "信任但不盲目，关心但不干涉",
+                    "情绪稳定，相处模式健康"
+                ],
+                suggestions: [
+                    "继续保持当前的相处模式，珍惜彼此的信任",
+                    "在出现矛盾时及时沟通，避免问题积累",
+                    "持续关注伴侣的感受，保持情感连接",
+                    "尊重对方的边界，不轻易越界",
+                    "共同成长，一起维护健康的关系"
+                ],
+                guide: `适度占有欲型的你已经找到了健康的恋爱相处模式。继续保持：1) 信任是基础，但也要保持适当的沟通；
+                2) 关注但不控制，关心但不干涉；3) 尊重对方的独立性，同时保持足够的亲密；4) 及时表达感受，
+                但不强迫对方接受；5) 共同规划未来，但也尊重彼此的个人目标。`
+            },
+            high: {
+                name: "高占有欲型",
+                color: "text-high",
+                cardClass: "high",
+                range: [61, 80],
+                brief: "较强掌控欲 · 缺乏安全感 · 在意伴侣行踪",
+                detail: `你属于高占有欲型人格，在恋爱中表现出较强的掌控欲和不安全感。你非常在意伴侣的一举一动，
+                容易因为对方与异性接触、晚归、不及时回复消息等小事产生猜忌和不满。你渴望知道对方的所有动态，
+                希望对方的注意力都集中在你身上。这种状态源于内心的不安全感和对失去的恐惧，
+                虽然出发点是在乎，但过度的控制会让伴侣感到压抑，甚至产生逆反心理。`,
+                strengths: [
+                    "对感情投入度高，非常在乎对方",
+                    "会主动关注伴侣的生活和需求",
+                    "重视关系的稳定性和忠诚度",
+                    "愿意为关系付出时间和精力",
+                    "情感表达直接，不会隐藏感受"
+                ],
+                suggestions: [
+                    "正视自己的不安全感，找到问题根源",
+                    "学会信任伴侣，减少不必要的猜忌",
+                    "给对方适当的个人空间，避免过度控制",
+                    "培养自己的兴趣爱好，转移注意力",
+                    "通过沟通表达感受，而非指责和控制"
+                ],
+                guide: `高占有欲型的你需要学会放下控制欲，建立健康的安全感。建议：1) 区分"在乎"和"控制"，
+                用关心代替监视；2) 建立自己的生活重心，不要把所有注意力放在伴侣身上；3) 通过有效沟通
+                表达自己的不安，而非通过控制来获得安全感；4) 信任是双向的，学会给予才能获得更多；
+                5) 接受对方的不完美，允许关系中有适当的弹性。`
+            },
+            extreme: {
+                name: "极端占有欲型",
+                color: "text-extreme",
+                cardClass: "extreme",
+                range: [81, 100],
+                brief: "强烈控制欲 · 严重猜忌 · 试图掌控一切",
+                detail: `你属于极端占有欲型人格，在恋爱中表现出强烈的控制欲和猜忌心理。你试图掌控伴侣的一切，
+                包括社交、行踪、甚至思想。你难以忍受伴侣与异性的任何接触，容易产生强烈的嫉妒和不安，
+                甚至会通过检查手机、限制社交等方式来获得安全感。这种状态不仅让伴侣感到窒息，
+                也反映出你内心深处的安全感缺失和信任危机，需要认真对待并做出调整。`,
+                strengths: [
+                    "对感情非常专一，全身心投入",
+                    "会竭尽全力维护关系的稳定",
+                    "对伴侣的需求感知敏锐",
+                    "愿意为关系做出改变和妥协",
+                    "有强烈的责任感和保护欲"
+                ],
+                suggestions: [
+                    "寻求专业的情感咨询，解决安全感缺失问题",
+                    "认识到控制欲对关系的破坏性",
+                    "逐步建立对伴侣的信任，从小事开始放手",
+                    "培养自我价值感，不要依赖对方的认可",
+                    "学习情绪管理，避免冲动行为和言语"
+                ],
+                guide: `极端占有欲型的你需要深刻认识到控制欲的危害。健康的恋爱关系应该建立在平等和尊重的基础上，
+                而非单方面的控制。建议从以下几点开始改变：1) 首先正视自己的不安全感，找到根源；
+                2) 与伴侣坦诚沟通，表达自己的恐惧而非指责；3) 逐步放开控制，从小事开始信任对方；
+                4) 建立自己的社交圈和兴趣爱好，减少对伴侣的依赖；5) 必要时寻求专业帮助，
+                学习健康的相处模式。记住，真正的爱是吸引而非控制，是成就而非束缚。`
+            }
+        };
+
+        // 测试题目 (20题，每题对应不同维度)
+        const questions = [
+            // 情感独占欲
+            { text: "我会在意伴侣和异性朋友的频繁接触", dimension: "emotional" },
+            { text: "看到伴侣对别人好，我会感到不舒服", dimension: "emotional" },
+            { text: "我希望伴侣的注意力只集中在我身上", dimension: "emotional" },
+            { text: "无法接受伴侣心里还想着前任", dimension: "emotional" },
+            
+            // 行为控制欲
+            { text: "我会想知道伴侣的实时位置和行踪", dimension: "behavior" },
+            { text: "我会干涉伴侣的消费和购物决定", dimension: "behavior" },
+            { text: "我希望伴侣随时报备自己的行程", dimension: "behavior" },
+            { text: "我会限制伴侣的外出时间和活动", dimension: "behavior" },
+            
+            // 信息掌控欲
+            { text: "我想查看伴侣的手机和社交账号", dimension: "information" },
+            { text: "我会追问伴侣和谁聊天、聊了什么", dimension: "information" },
+            { text: "我希望伴侣的密码都告诉我", dimension: "information" },
+            
+            // 社交干涉欲
+            { text: "我会反对伴侣和我不喜欢的人交往", dimension: "social" },
+            { text: "我会限制伴侣和异性的单独接触", dimension: "social" },
+            { text: "我希望参与伴侣的所有社交活动", dimension: "social" },
+            
+            // 未来掌控欲
+            { text: "我希望伴侣的职业规划符合我的期望", dimension: "future" },
+            { text: "我会主导我们的未来生活规划", dimension: "future" },
+            { text: "我希望伴侣按照我的想法改变自己", dimension: "future" },
+            
+            // 安全感需求
+            { text: "我经常担心伴侣会离开我", dimension: "security" },
+            { text: "我需要频繁确认伴侣是否还爱我", dimension: "security" },
+            { text: "一点点风吹草动都会让我怀疑感情", dimension: "security" }
+        ];
+
+        // 选项文本 (对应1-5分)
+        const optionTexts = [
+            { score: 5, text: "非常符合" },
+            { score: 4, text: "比较符合" },
+            { score: 3, text: "一般" },
+            { score: 2, text: "不太符合" },
+            { score: 1, text: "非常不符合" }
+        ];
+
+        // 全局变量
+        let currentQuestion = 0;
+        let selectedAnswers = Array(20).fill(null);
+        let dimensionScores = {
+            emotional: 0, behavior: 0, information: 0,
+            social: 0, future: 0, security: 0
+        };
+        let dimensionAverages = {};
+        let totalScore = 0;
+        let matchedType = "moderate"; // 默认适度型
+
+        // DOM元素
+        const introSection = document.getElementById('intro');
+        const testSection = document.getElementById('test');
+        const resultSection = document.getElementById('result');
+        const startBtn = document.getElementById('start-test');
+        const restartBtn = document.getElementById('restart-test');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const questionNumber = document.getElementById('question-number');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options');
+        
+        // 结果页面元素
+        const possessivenessScoreEl = document.getElementById('possessiveness-score');
+        const possessivenessTypeEl = document.getElementById('possessiveness-type');
+        const possessivenessBriefEl = document.getElementById('possessiveness-brief');
+        const possessivenessCardEl = document.getElementById('possessiveness-card');
+        const scoreHighlightEl = document.getElementById('score-highlight');
+        const typeHighlightEl = document.getElementById('type-highlight');
+        const dimensionAnalysisEl = document.getElementById('dimension-analysis');
+        const possessivenessDetailEl = document.getElementById('possessiveness-detail');
+        const possessivenessStrengthsEl = document.getElementById('possessiveness-strengths');
+        const possessivenessSuggestionsEl = document.getElementById('possessiveness-suggestions');
+        const relationshipGuideEl = document.getElementById('relationship-guide');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', init);
+
+        function init() {
+            // 绑定事件
+            startBtn.addEventListener('click', startTest);
+            restartBtn.addEventListener('click', restartTest);
+            prevBtn.addEventListener('click', showPrevQuestion);
+            nextBtn.addEventListener('click', showNextQuestion);
+            submitBtn.addEventListener('click', calculateResult);
+        }
+
+        // 开始测试
+        function startTest() {
+            introSection.classList.add('hidden');
+            testSection.classList.remove('hidden');
+            showQuestion(currentQuestion);
+        }
+
+        // 重新测试
+        function restartTest() {
+            // 重置变量
+            currentQuestion = 0;
+            selectedAnswers = Array(20).fill(null);
+            dimensionScores = {
+                emotional: 0, behavior: 0, information: 0,
+                social: 0, future: 0, security: 0
+            };
+            dimensionAverages = {};
+            totalScore = 0;
+            matchedType = "moderate";
+            
+            // 重置UI
+            resultSection.classList.add('hidden');
+            introSection.classList.remove('hidden');
+            progressFill.style.width = '5%';
+            progressText.textContent = '1/20';
+        }
+
+        // 显示题目
+        function showQuestion(index) {
+            const question = questions[index];
+            
+            // 更新题目信息
+            questionNumber.textContent = `第${index + 1}题`;
+            questionText.textContent = question.text;
+            
+            // 更新选项
+            optionsContainer.innerHTML = '';
+            optionTexts.forEach((option, optIndex) => {
+                const btn = document.createElement('button');
+                const isSelected = selectedAnswers[index] === optIndex;
+                btn.className = `option-btn ${isSelected ? 'selected' : 'bg-light hover:bg-primary/5'} text-left p-4 rounded-lg border border-gray-200`;
+                btn.innerHTML = `<span class="font-medium">${option.text}</span>`;
+                btn.dataset.score = option.score;
+                
+                btn.addEventListener('click', () => {
+                    // 移除所有选中状态
+                    document.querySelectorAll('.option-btn').forEach(b => {
+                        b.classList.remove('selected');
+                        b.classList.add('bg-light', 'hover:bg-primary/5');
+                    });
+                    
+                    // 设置当前选中
+                    btn.classList.add('selected');
+                    btn.classList.remove('bg-light', 'hover:bg-primary/5');
+                    
+                    // 记录答案
+                    selectedAnswers[index] = optIndex;
+                });
+                
+                optionsContainer.appendChild(btn);
+            });
+            
+            // 更新导航按钮
+            prevBtn.classList.toggle('hidden', index === 0);
+            
+            if (index === questions.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+            
+            // 更新进度
+            const progress = ((index + 1) / questions.length) * 100;
+            progressFill.style.width = `${progress}%`;
+            progressText.textContent = `${index + 1}/${questions.length}`;
+        }
+
+        // 上一题
+        function showPrevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        // 下一题
+        function showNextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        // 计算结果
+        function calculateResult() {
+            // 检查是否所有题目都已作答
+            if (selectedAnswers.some(answer => answer === null)) {
+                alert('请回答所有问题后再查看结果！');
+                const unansweredIndex = selectedAnswers.findIndex(answer => answer === null);
+                currentQuestion = unansweredIndex;
+                showQuestion(currentQuestion);
+                return;
+            }
+            
+            // 重置维度得分
+            dimensionScores = {
+                emotional: 0, behavior: 0, information: 0,
+                social: 0, future: 0, security: 0
+            };
+            
+            // 统计各维度题目数量
+            const dimensionCounts = {
+                emotional: 0, behavior: 0, information: 0,
+                social: 0, future: 0, security: 0
+            };
+            
+            // 计算各维度得分
+            let rawTotal = 0;
+            selectedAnswers.forEach((answerIndex, questionIndex) => {
+                const score = optionTexts[answerIndex].score;
+                const dimension = questions[questionIndex].dimension;
+                
+                dimensionScores[dimension] += score;
+                dimensionCounts[dimension]++;
+                rawTotal += score;
+            });
+            
+            // 计算各维度平均分 (1-5分)
+            Object.keys(dimensionScores).forEach(dimension => {
+                dimensionAverages[dimension] = (dimensionScores[dimension] / dimensionCounts[dimension]).toFixed(1);
+            });
+            
+            // 计算总分 (转换为0-100分)
+            totalScore = Math.round((rawTotal / (questions.length * 5)) * 100);
+            
+            // 匹配占有欲类型
+            matchPossessivenessType();
+            
+            // 显示结果
+            showResult();
+        }
+
+        // 匹配占有欲类型
+        function matchPossessivenessType() {
+            // 根据总分匹配类型
+            Object.entries(possessivenessTypes).forEach(([typeKey, typeData]) => {
+                if (totalScore >= typeData.range[0] && totalScore <= typeData.range[1]) {
+                    matchedType = typeKey;
+                }
+            });
+        }
+
+        // 显示结果
+        function showResult() {
+            const typeData = possessivenessTypes[matchedType];
+            
+            // 更新基本信息
+            possessivenessScoreEl.textContent = totalScore;
+            possessivenessTypeEl.textContent = typeData.name;
+            possessivenessTypeEl.className = `${typeData.color} text-2xl font-bold mb-1`;
+            possessivenessBriefEl.textContent = typeData.brief;
+            possessivenessCardEl.className = `result-card ${typeData.cardClass} inline-block bg-gradient-to-r from-primary/10 to-secondary/10 px-10 py-6 rounded-2xl mt-4 mb-6`;
+            scoreHighlightEl.textContent = totalScore;
+            typeHighlightEl.textContent = typeData.name;
+            typeHighlightEl.className = `font-semibold ${typeData.color}`;
+            
+            // 更新维度分析
+            updateDimensionAnalysis();
+            
+            // 更新详细解析
+            possessivenessDetailEl.innerHTML = typeData.detail.replace(/\n/g, '<br><br>');
+            
+            // 更新恋爱特点
+            possessivenessStrengthsEl.innerHTML = typeData.strengths
+                .map(strength => `<li>${strength}</li>`)
+                .join('');
+            
+            // 更新改善建议
+            possessivenessSuggestionsEl.innerHTML = typeData.suggestions
+                .map(suggestion => `<li>${suggestion}</li>`)
+                .join('');
+            
+            // 更新相处指南
+            relationshipGuideEl.innerHTML = `<p class="leading-relaxed">${typeData.guide}</p>`;
+            
+            // 绘制雷达图
+            drawRadarChart();
+            
+            // 切换到结果页面
+            testSection.classList.add('hidden');
+            resultSection.classList.remove('hidden');
+        }
+
+        // 更新维度分析
+        function updateDimensionAnalysis() {
+            dimensionAnalysisEl.innerHTML = '';
+            
+            const analysisHTML = Object.entries(dimensions).map(([dimensionKey, dimensionData]) => {
+                const score = parseFloat(dimensionAverages[dimensionKey]);
+                const percentage = ((score - 1) / 4) * 100; // 转换为0-100%
+                const levelText = score <= 2 ? "低" : (score <= 3 ? "中" : (score <= 4 ? "较高" : "极高"));
+                const levelColor = score <= 2 ? "text-low" : (score <= 3 ? "text-moderate" : (score <= 4 ? "text-high" : "text-extreme"));
+                
+                return `
+                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-semibold">${dimensionData.name}</h4>
+                            <span class="text-sm font-medium ${levelColor}">${score}分 (${levelText})</span>
+                        </div>
+                        <div class="progress-bar mb-3">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                        <p class="text-xs text-gray-600">
+                            <i class="fa fa-info-circle text-primary mr-1"></i>
+                            ${dimensionData.description}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+            
+            dimensionAnalysisEl.innerHTML = analysisHTML;
+        }
+
+        // 绘制雷达图
+        function drawRadarChart() {
+            const ctx = document.getElementById('possessiveness-chart').getContext('2d');
+            
+            // 准备数据
+            const labels = Object.keys(dimensions).map(key => dimensions[key].name);
+            const scores = Object.keys(dimensions).map(key => parseFloat(dimensionAverages[key]));
+            
+            // 销毁已有图表
+            if (window.possessivenessChart) {
+                window.possessivenessChart.destroy();
+            }
+            
+            // 创建新图表
+            window.possessivenessChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '你的占有欲维度得分',
+                        data: scores,
+                        backgroundColor: 'rgba(225, 29, 72, 0.2)',
+                        borderColor: 'rgba(225, 29, 72, 1)',
+                        pointBackgroundColor: 'rgba(225, 29, 72, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(225, 29, 72, 1)',
+                        borderWidth: 2,
+                        pointRadius: 4
+                    }, {
+                        label: '健康基准线 (3分)',
+                        data: [3, 3, 3, 3, 3, 3],
+                        backgroundColor: 'transparent',
+                        borderColor: 'rgba(59, 130, 246, 0.5)',
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        borderDash: [5, 5]
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            suggestedMin: 1,
+                            suggestedMax: 5,
+                            ticks: {
+                                stepSize: 1,
+                                backdropColor: 'transparent'
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 11,
+                                    weight: '500'
+                                },
+                                color: '#4b000b'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const dimensionKey = Object.keys(dimensions)[context.dataIndex];
+                                    const dimension = dimensions[dimensionKey];
+                                    return `${dimension.name}: ${context.raw}分`;
+                                }
+                            }
+                        }
+                    },
+                    elements: {
+                        line: {
+                            tension: 0.2
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
